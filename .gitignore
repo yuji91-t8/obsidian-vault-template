@@ -1,0 +1,6 @@
+# Obsidian UI state (changes on every file open; do not commit)
+.obsidian/workspace.json
+.obsidian/workspaces.json
+
+# OS
+.DS_Store

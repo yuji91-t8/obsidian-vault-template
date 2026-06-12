@@ -1,0 +1,14 @@
+filters:
+  or:
+    - status == "in-review"
+    - status == "draft"
+views:
+  - type: table
+    name: Review queue
+    order:
+      - file.folder
+      - file.name
+      - type
+      - status
+      - ai_generated
+      - updated

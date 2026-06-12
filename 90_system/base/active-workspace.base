@@ -1,0 +1,16 @@
+filters:
+  and:
+    - or:
+        - type == "project"
+        - type == "research"
+    - status != "archived"
+views:
+  - type: table
+    name: Active workspaces
+    order:
+      - file.folder
+      - file.name
+      - type
+      - phase
+      - status
+      - updated

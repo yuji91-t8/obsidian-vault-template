@@ -1,0 +1,12 @@
+filters:
+  and:
+    - status == "canonical"
+views:
+  - type: table
+    name: Canonical freshness
+    order:
+      - file.folder
+      - file.name
+      - type
+      - verified_at
+      - updated
