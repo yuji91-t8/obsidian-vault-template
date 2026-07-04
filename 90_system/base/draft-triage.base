@@ -1,0 +1,73 @@
+filters:
+  and:
+    - 'file.inFolder("00_inbox")'
+    - 'file.ext == "md"'
+    - 'status == "draft"'
+    - 'file.name != "README"'
+
+formulas:
+  age_days: 'if(created, (today() - date(created)).days, "")'
+
+properties:
+  formula.age_days:
+    displayName: "滞留(日)"
+
+views:
+  - type: table
+    name: "1. gh-issue（優先）"
+    filters:
+      and:
+        - 'queue == "gh-issue"'
+    order:
+      - file.name
+      - type
+      - status
+      - formula.age_days
+      - updated
+
+  - type: table
+    name: "2. pr-analysis"
+    filters:
+      and:
+        - 'queue == "pr-analysis"'
+    order:
+      - file.name
+      - type
+      - status
+      - formula.age_days
+      - updated
+
+  - type: table
+    name: "3. harness"
+    filters:
+      and:
+        - 'queue == "harness"'
+    order:
+      - file.name
+      - type
+      - status
+      - formula.age_days
+      - updated
+
+  - type: table
+    name: "4. knowledge"
+    filters:
+      and:
+        - 'queue == "knowledge"'
+    order:
+      - file.name
+      - type
+      - status
+      - formula.age_days
+      - updated
+
+  - type: table
+    name: "5. 未分類（queue未付与）"
+    filters:
+      and:
+        - '!queue'
+    order:
+      - file.name
+      - type
+      - status
+      - created

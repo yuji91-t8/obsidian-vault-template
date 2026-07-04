@@ -83,14 +83,15 @@ Vault全体を走査しない。長いLegacy資料・過去のAI会話を最初�
 1. Issue/PR関連の判断・例外・学びを対象Workspaceへ反映
    （ノート化は例外記録主義に従う）し、`activity-log.md`へ当日分を1〜3行追記
 2. 再利用可能な知見は、**新規draftを作る前に既存ノートと照合する**
-   （`00_inbox`一覧のH1・`topics`と`20_knowledge`/`30_operation`をgrep。記憶に頼らない）:
+   （`00_inbox`一覧のH1・`queue`・`topics`と`20_knowledge`/`30_operation`をgrep。記憶に頼らない）:
    - **同一の原因・事象の再発／別案件での適用** → 新規作成せず、既存ノートの
      「適用実績」へ日付・案件・結果を1行追記し`verified_at`を更新する。
      checklist・runbookは昇格条件「別案件で一度試用」が充足するため、
      昇格条件（classification-rules の7項目）を再判定し、概ね揃えば
      `status: in-review`へ昇段し本文末尾に昇格先候補を明記する
    - **同テーマの新情報** → 既存draftへ統合追記する（1テーマ1ノート。新規作成しない）
-   - **新規テーマのみ**`00_inbox/`へdraft（`ai_generated: true`を必ず付与。
+   - **新規テーマのみ**`00_inbox/`へdraft
+     （`ai_generated: true`と消化レーン`queue: gh-issue | pr-analysis | harness | knowledge`を必ず付与。
      `topics`は新語を発明せず既存語彙を優先し、将来の照合可能性を保つ）
    - 上記の昇格条件判定以外に`in-review`を使わない
 3. 既存ノートの更新は明確に該当する場合のみ。**生ログは変更しない**
