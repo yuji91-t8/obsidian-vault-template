@@ -3,22 +3,55 @@
 AIコーディングエージェントと共同で開発ノートを運用するための、
 エンジニア向けObsidian Vaultテンプレート。
 
-**AIが書庫係、Obsidianが閲覧室。**
-日常のノート作成・更新はAIエージェントに任せ、
-Obsidianアプリは Home・Bases・Backlinks・Graph で情報を俯瞰するために使う、
-という分担を前提に設計。
+**AIが書庫係、Obsidianが閲覧室。**  
+
+日常のノート作成・更新はAIエージェントに任せ、  
+Obsidianアプリは Home・Bases・Backlinks・Graph で情報を俯瞰するために使う、  
+という分担を前提に設計。  
+
+## 誰の・何のためのテンプレートか
+
+**開発案件に途中から参画するエンジニア**が、GitHub（Issue / PR）を起点に働きながら、  
+キャッチアップの過程と日々の学びを AI エージェントとの分業で  
+「読めるメモ」ではなく**再利用・鮮度確認できる作業資産**にするために設計している。  
+
+### ユースケースと受け皿
+
+ユースケースは inbox の消化レーン（`queue`）とフォルダにそのまま対応する。
+
+| ユースケース | 例 | 受け皿（レーン / フォルダ） |
+|---|---|---|
+| 担当Issueの対応 | 調査・設計判断・レビュー対応の文脈維持と引き継ぎ | `gh-issue` / `10_workspace/github-issue/` |
+| 自分の作業に影響する内容の把握 | ADR・設計方針の確認、他メンバーPRの分析、セルフレビュー品質の向上 | `pr-analysis` / `20_knowledge/decision/`・`30_operation/checklist/` |
+| 開発環境・AIハーネスの改善 | devcontainer / AIエージェント等のつまずきの runbook 化 | `harness` / `30_operation/runbook/`・`40_source/incident/` |
+| 汎用知識の蓄積 | 案件に紐づかない技術理解 | `knowledge` / `20_knowledge/concept/`・`pattern/` |
+
+### 活用の流れ（3層）
+
+日々の記録は AI に任せて「取り込むだけ」、人間は週次の判断（curation）に集中する。
+
+| いつ | 誰が | すること |
+|---|---|---|
+| タスク区切り | 人間の操作は2つだけ | `/vault-capture <topic>` を実行（次のアクション更新はAIが行う）→ 提示された `/export` をコピペ実行 |
+| 1日の終わり | AI | `/vault-distill` — ログを読み、Workspace反映・既存ノートとの照合・draft作成（`queue`付与）・蒸留台帳更新まで行う |
+| 週次 | 人間 | Home の消化キューで draft を消化し、昇格待ち（in-review）の `canonical` 化を判断し、鮮度切れを見直す |
+
+> 取り込み口はテキストログなら何でもよい（推奨は Claude Code CLI の `/export`。  
+> Desktop App や他のエージェントで作業した日は、対応内容のまとめを md でログ置き場へ置けば同じ蒸留に乗る）。  
+> 日次が「取り込むだけ」で済む一方、**週次の昇格判断を人間が回すことは省略できない**  
+> （capture first, curate later。ここを止めると draft が堆積する）。  
 
 ## 特徴
 
 - **フォルダ = 情報の役割**（トピック別の棚ではなく、情報がどの段階にあるかで分類）
 - **状態 = Properties**（`status`等のYAML frontmatter。状態変化でファイルを移動しない）
-- **巡回 = Bases**（「消化キュー」「昇格待ち」「作業中の一覧」「鮮度切れ」はフォルダではなくビューで見る。
+- **巡回 = Bases**（「消化キュー」「昇格待ち」「作業中の一覧」「鮮度切れ」はフォルダではなくビューで見る。  
   inbox は消化レーン `queue` でカテゴリ別に消化し、付け忘れは「未分類」ビューに浮かび上がる）
-- **AIの出力はDraft止まり**（`canonical`への昇格は人間が判断する。
+- **AIの出力はDraft止まり**（`canonical`への昇格は人間が判断する。  
   `in-review` は昇格候補にのみ使う）
-- **canonicalは鮮度確認可能な作業資産**（`verified_commit` を基準点に
+- **canonicalは鮮度確認可能な作業資産**（`verified_commit` を基準点に  
   `git diff <verified_commit>..HEAD -- <source_refs>` で実コードとの差分から鮮度を判断する）
-- **運用負荷は最小**（タスク区切りの同期義務は「次のアクション更新 + `/export`」の2操作だけ。
+- **運用負荷は最小**（タスク区切りの同期義務は「次のアクション更新 + `/export`」の2操作だけ。  
   ノート化はログの蒸留でAIが行い、例外記録主義で量を抑える）
 
 ## 構成
@@ -64,21 +97,21 @@ Obsidianアプリは Home・Bases・Backlinks・Graph で情報を俯瞰する�
 
 ## 設計原則
 
-1. **役割の4分類を崩さない** — 作業中の文脈（workspace）/ 検証済みの理解（knowledge）/
+1. **役割の4分類を崩さない** — 作業中の文脈（workspace）/ 検証済みの理解（knowledge）/  
    次回の行動（operation）/ 根拠への入口（source）。保存先に迷ったら`00_inbox`へ
-2. **状態でファイルを移動しない** — 完了したWorkspaceは`status: archived`で同じ場所に残す。
+2. **状態でファイルを移動しない** — 完了したWorkspaceは`status: archived`で同じ場所に残す。  
    文字列パス参照（`source_refs`・スクリプト・AIプロンプト）を壊さないため
-3. **日付フォルダを作らない** — 時系列は`activity-log.md`とGit履歴へ。
+3. **日付フォルダを作らない** — 時系列は`activity-log.md`とGit履歴へ。  
    例外はincidentのファイル名prefix（発生日が識別子になるため）
-4. **例外記録主義 + capture first, curate later** — routineは書かない。
-   判断・例外・昇格候補の学びだけをノート化する。タスク区切りの同期義務は
-   「次のアクション更新 + `/export`」の2操作だけで、activity-logへの追記とノート化は
-   ログの蒸留（その日の終わり・`/vault-distill`）でAIが行う
-5. **原文を複製しない** — 一次資料・実行可能なScript・設定はVault外の実体を正とし、
+4. **例外記録主義 + capture first, curate later** — routineは書かない。  
+   判断・例外・昇格候補の学びだけをノート化する。タスク区切りの同期義務は  
+   「次のアクション更新 + `/export`」の2操作だけで、activity-logへの追記とノート化は  
+   ログの蒸留（その日の終わり・`/vault-distill`）でAIが行う  
+5. **原文を複製しない** — 一次資料・実行可能なScript・設定はVault外の実体を正とし、  
    Vaultには入口（`source_refs`・Tool情報）だけを置く
-6. **AIの出力は人間が昇格する** — AIは`draft`の作成まで。
+6. **AIの出力は人間が昇格する** — AIは`draft`の作成まで。  
    `canonical`化・原本Checklistの変更・Knowledgeへの昇格は人間が判断する
-7. **横断分類はPropertiesへ** — `areas` / `technologies` / `topics`等で表し、
+7. **横断分類はPropertiesへ** — `areas` / `technologies` / `topics`等で表し、  
    深い技術分類フォルダを作らない
 
 ## はじめ方
@@ -123,7 +156,7 @@ GitHub Issue #1234 のWorkspaceを
 ```
 
 エージェント向けの読み込み順とルール（蒸留手順の正本を含む）は
-`90_system/agent-entry.md` に集約する
+`90_system/agent-entry.md` に集約する  
 （AI設定ファイルには長文を書かず、ここへの参照だけを置く）。
 
 [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) を導入すると、
@@ -154,7 +187,7 @@ verified_commit:    # 実コード依存の昇格資料は必須（source_refs�
 ---
 ```
 
-「作業中」は`status`が`archived`以外であることから導出する（`active`という値は使わない）。
+「作業中」は`status`が`archived`以外であることから導出する（`active`という値は使わない）。  
 語彙の正本は `90_system/property-schema.md`。
 
 ## License
