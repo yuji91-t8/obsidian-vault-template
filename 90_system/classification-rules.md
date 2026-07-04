@@ -29,7 +29,33 @@
 2. 手順・Playbookどおりに進まなかった例外
 3. 昇格候補になる学び（Lesson、Checklist候補）
 
-日次の義務は「activity-logへ1〜3行 + index.mdの次のアクション更新」の5分だけ。
+**新規ノートを作る前に既存ノートと照合する（1テーマ1ノート）。**
+同一事象の再発・別案件での適用は、新規作成でなく既存ノートの「適用実績」への
+1行追記で記録する。これが checklist・runbook の昇格条件「別案件で一度試用」の
+証拠となり、条件が揃った draft は `in-review` へ昇段する（詳細は agent-entry の蒸留手順）。
+
+同期の義務は「index.mdの次のアクション更新 + `/export`」の2操作だけ。
+activity-logへの追記とノート化は、exportログの蒸留時に行う。
+
+## 記録のタイミング（capture first, curate later）
+
+作業中はVaultの完全性を維持しない。次の2段階で記録する。
+
+```text
+タスク区切り（同期）:
+  対象Workspaceのindex.md「次のアクション」を更新し、
+  セッションを /export でVault外のログ置き場
+  （例: docs-myself/artifacts/claude-code-session/ 直下）へ退避する
+  （実行入口: /vault-capture Skillがhandoff更新と/exportコマンド提示を行う）
+
+蒸留（非同期・その日の作業終了時）:
+  exportログを読み、Workspace反映・activity-log追記・
+  既存ノートとの照合・00_inbox/へのdraft作成・蒸留台帳の更新を行う
+  （実行入口: /vault-distill Skill。手順の正本はagent-entryの「蒸留時」）
+```
+
+蒸留漏れは、台帳（`40_source/claude-code-session/index.md`）と
+ログ置き場のファイル一覧の突合で検出する（週次のreview-queue消化と同時に行う）。
 
 ## 境界の定義
 

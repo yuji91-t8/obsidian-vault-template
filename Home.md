@@ -28,7 +28,9 @@
 
 ## 運用ルールの要点
 
-1. **日次5分**: 対象Workspaceの `activity-log.md` へ1〜3行 + `index.md` の次のアクション更新
+1. **タスク区切りの同期義務は2つ**: 対象Workspaceの `index.md` 次のアクション更新 + `/export`
+   （入口は `/vault-capture`）。activity-logとノートへの反映はログの蒸留
+   （その日の終わり・`/vault-distill`）で行う
 2. **例外記録主義**: routineは書かない。判断・例外・学びだけノート化する
 3. 保存先に迷ったら `00_inbox/` へ。`20_knowledge/` へ直接書かない
 4. 完了したWorkspaceは `status: archived`。**ファイルは移動しない**
