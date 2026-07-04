@@ -18,6 +18,7 @@ Zettelkastenの Literature Notes に相当する層。
 | `incident/`          | 障害の証跡。発生日prefix必須                                                 | `2026-06-12-devcontainer-workspace-mount-missing.md` |
 | `code-reading/`      | コードリーディングの観測結果                                                    | `domain-architecture-sources.md`                     |
 | `external-research/` | 外部記事・公式ドキュメント・比較調査から抽出した観測結果                                      | `claude-code-loop-sources.md`                        |
+| `claude-code-session/` | セッションexportログの蒸留台帳（`index.md`）。生ログ本体はVault外のログ置き場                | `index.md`（ログ→蒸留日→反映先の対応表）                       |
 
 `external-research/` と `10_workspace/investigation/` の境界:
 
