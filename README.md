@@ -12,9 +12,14 @@ Obsidianアプリは Home・Bases・Backlinks・Graph で情報を俯瞰する�
 
 - **フォルダ = 情報の役割**（トピック別の棚ではなく、情報がどの段階にあるかで分類）
 - **状態 = Properties**（`status`等のYAML frontmatter。状態変化でファイルを移動しない）
-- **巡回 = Bases**（「作業中の一覧」「レビュー待ち」はフォルダではなくビューで見る）
-- **AIの出力はDraft止まり**（`canonical`への昇格は人間が判断する）
-- **運用負荷は最小**（日次5分の記録 + 例外記録主義で続けられる量に抑える）
+- **巡回 = Bases**（「消化キュー」「昇格待ち」「作業中の一覧」「鮮度切れ」はフォルダではなくビューで見る。
+  inbox は消化レーン `queue` でカテゴリ別に消化し、付け忘れは「未分類」ビューに浮かび上がる）
+- **AIの出力はDraft止まり**（`canonical`への昇格は人間が判断する。
+  `in-review` は昇格候補にのみ使う）
+- **canonicalは鮮度確認可能な作業資産**（`verified_commit` を基準点に
+  `git diff <verified_commit>..HEAD -- <source_refs>` で実コードとの差分から鮮度を判断する）
+- **運用負荷は最小**（タスク区切りの同期義務は「次のアクション更新 + `/export`」の2操作だけ。
+  ノート化はログの蒸留でAIが行い、例外記録主義で量を抑える）
 
 ## 構成
 
@@ -38,10 +43,12 @@ Obsidianアプリは Home・Bases・Backlinks・Graph で情報を俯瞰する�
 │   ├── pull-request/  #   PR分析・Lookbackの事実面
 │   ├── incident/      #   障害の証跡（発生日prefix）
 │   ├── code-reading/  #   コードリーディングの観測結果
-│   └── external-research/ # 外部記事・ドキュメントからの観測結果
+│   ├── external-research/ # 外部記事・ドキュメントからの観測結果
+│   └── claude-code-session/ # セッションexportログの蒸留台帳
 └── 90_system/         # Vaultの運用機構（規約の正本・テンプレート・ビュー定義）
     ├── template/      #   ノートテンプレート
-    └── base/          #   .baseファイル（保存済みビュー）
+    ├── base/          #   .baseファイル（保存済みビュー）
+    └── skill/         #   Claude Code Skillのひな形（vault-capture / vault-distill）
 ```
 
 各フォルダの詳細な運用ルールは、それぞれの `README.md` を参照。
@@ -63,8 +70,10 @@ Obsidianアプリは Home・Bases・Backlinks・Graph で情報を俯瞰する�
    文字列パス参照（`source_refs`・スクリプト・AIプロンプト）を壊さないため
 3. **日付フォルダを作らない** — 時系列は`activity-log.md`とGit履歴へ。
    例外はincidentのファイル名prefix（発生日が識別子になるため）
-4. **例外記録主義** — routineは書かない。判断・例外・昇格候補の学びだけをノート化する。
-   日次の義務は「activity-logへ1〜3行 + 次のアクション更新」の5分だけ
+4. **例外記録主義 + capture first, curate later** — routineは書かない。
+   判断・例外・昇格候補の学びだけをノート化する。タスク区切りの同期義務は
+   「次のアクション更新 + `/export`」の2操作だけで、activity-logへの追記とノート化は
+   ログの蒸留（その日の終わり・`/vault-distill`）でAIが行う
 5. **原文を複製しない** — 一次資料・実行可能なScript・設定はVault外の実体を正とし、
    Vaultには入口（`source_refs`・Tool情報）だけを置く
 6. **AIの出力は人間が昇格する** — AIは`draft`の作成まで。
@@ -93,21 +102,28 @@ Obsidianアプリは Home・Bases・Backlinks・Graph で情報を俯瞰する�
 
 ### 4. AIエージェントと接続する
 
-Claude Code等から運用する場合の依頼例:
+記録フローの入口は user scope Skill 2本（ひな形とインストール手順は
+[90_system/skill/README](90_system/skill/README.md)）。Claude Code等から運用する場合の依頼例:
 
 ```text
 GitHub Issue #1234 のWorkspaceを
 10_workspace/github-issue/gh-1234/ にTier 1で作成する。
 テンプレートは 90_system/template/workspace.md を使う。
 
-（日次）
-gh-1234 の作業ログを更新して。
-今日やったこと・未解決点・次のアクションを activity-log.md に1〜3行追記し、
-index.md の「次のアクション」を更新する。
-再利用できそうな知識があれば候補として列挙するが、20_knowledge/ へは昇格させない。
+（タスク区切り）
+/vault-capture gh-1234-design
+→ index.md の「次のアクション」が更新され、コピペ用の /export コマンドが提示される。
+  /export の実行は人間が行う（ログはVault外のログ置き場へ）
+
+（その日の終わり）
+/vault-distill
+→ 未蒸留の最新ログを読み、Workspace反映・activity-log追記・既存ノートとの照合・
+  00_inbox への draft作成（queue付与）・蒸留台帳の更新までを行う。
+  昇格候補は in-review に上がるが、canonical 化は人間が判断する
 ```
 
-エージェント向けの読み込み順とルールは `90_system/agent-entry.md` に集約する
+エージェント向けの読み込み順とルール（蒸留手順の正本を含む）は
+`90_system/agent-entry.md` に集約する
 （AI設定ファイルには長文を書かず、ここへの参照だけを置く）。
 
 [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) を導入すると、
@@ -134,6 +150,7 @@ created: 2026-01-01
 updated: 2026-01-01
 source_refs: []     # 由来があるノートは必須（リポジトリルート基準パス）
 verified_at:        # 陳腐化する内容（ツールのバージョン依存等）は必須
+verified_commit:    # 実コード依存の昇格資料は必須（source_refsとのdiff基準点）
 ---
 ```
 
