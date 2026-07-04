@@ -4,6 +4,7 @@ filters:
         - type == "project"
         - type == "research"
     - status != "archived"
+    - 'file.name == "index"'
 views:
   - type: table
     name: Active workspaces

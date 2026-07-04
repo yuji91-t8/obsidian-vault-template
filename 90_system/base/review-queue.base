@@ -1,14 +1,13 @@
 filters:
-  or:
-    - status == "in-review"
-    - status == "draft"
+  and:
+    - 'status == "in-review"'
+    - '!file.inFolder("90_system")'
 views:
   - type: table
-    name: Review queue
+    name: "昇格待ち (in-review)"
     order:
       - file.folder
       - file.name
       - type
-      - status
       - ai_generated
       - updated

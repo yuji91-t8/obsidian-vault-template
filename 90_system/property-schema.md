@@ -79,7 +79,22 @@ areas: []             # 例: backend, developer-experience
 technologies: []      # 例: go, claude-code, docker
 topics: []            # 例: sandbox, worktree
 ai_generated: true    # AIが作成したdraftに付ける
+
+# 00_inboxのdraftのみ（消化レーン。draft作成時に必ず付与）
+queue: gh-issue | pr-analysis | harness | knowledge
 ```
+
+## queue の語彙（00_inbox 消化レーン）
+
+`00_inbox` の draft にのみ付け、`draft-triage.base`（Home に埋め込み）のレーン分けに使う。
+レーンの語彙は運用に合わせて調整してよいが、変更時は Base の view と同時に更新する。
+
+| 値 | 意味                                             | 消化優先度 |
+|---|------------------------------------------------|---|
+| `gh-issue` | 担当 Issue / PR の Workspace 由来の学び・判断             | 高 |
+| `pr-analysis` | 他メンバーの PR 分析・レビュー観点の lookback                  | 中 |
+| `harness` | 開発環境・AIハーネス（Claude Code / Codex / Cursor 等）の改善 | 中（runbook 候補は高） |
+| `knowledge` | 特定案件に紐づかない汎用技術知識                               | 低 |
 
 ## staleness_policy の語彙
 
