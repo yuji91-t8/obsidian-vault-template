@@ -38,12 +38,18 @@ draft → in-review → canonical
 | 値 | 意味 |
 |---|---|
 | `draft` | 作成直後・未確認 |
-| `in-review` | 人間の確認待ち |
+| `in-review` | 昇格候補。人間の昇格判断待ち（下記の遷移規則） |
 | `canonical` | `verified_at`（または確認時点）で妥当性を確認済み |
 | `superseded` | 後継ノートに置き換えられた（削除しない） |
 | `archived` | 完了したWorkspace・役目を終えたノート |
 
 - **`active`という値は使わない。** 「作業中」=`type: project | research`かつ`status`が`archived`以外
+- **`in-review`は昇格候補にのみ使う**（`20_knowledge` / `30_operation` への昇格判断待ち）。
+  `type: log | project | research` のノートには使わない。AI成果物の「内容確認待ち」は
+  `draft`のまま表し、Checklist適用結果の確認待ちは`status`でなくApplication Note本文で表す。
+  in-reviewへ上げる条件は agent-entry の蒸留手順（昇格条件を概ね満たすdraftのみ）を参照
+  （「人間の確認待ち」の語は昇格判断・内容確認・適用結果確認の3通りに読めて
+  作業中マーカーへ流用されやすい、という運用実績の反省に基づく規則）
 - `canonical`は「将来も正しい」ではなく「確認時点で検証済み」の意味
 
 ## 任意Properties
