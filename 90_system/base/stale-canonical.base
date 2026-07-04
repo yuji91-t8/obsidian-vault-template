@@ -8,5 +8,7 @@ views:
       - file.folder
       - file.name
       - type
+      - staleness_policy
       - verified_at
+      - verified_commit
       - updated

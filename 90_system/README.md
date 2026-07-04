@@ -12,6 +12,7 @@ Vaultを動かす仕組み（テンプレート・ビュー定義）を置く。
 | `classification-rules.md` | 保存先の判断基準。例外記録主義の基準、draft → canonical 昇格の条件、訂正の扱い |
 | `property-schema.md` | **Properties語彙の唯一の定義**（type / statusの許容値、verified_at規約）。他の資料と食い違ったらここが正 |
 | `path-contracts.md` | 命名規約と凍結の記録。トップレベル改名時の手順、参照（Wikilink / source_refs）の書き方 |
+| `staleness-check.md` | 昇格資料の鮮度確認手順。`verified_commit`と現HEADの差分確認、判断ルール、AIへの依頼プロンプト |
 | `template/` | ノート作成時のテンプレート（workspace / note / incident / checklist-application / runbook）。Obsidianアプリの Settings → Templates でこのフォルダを指定する |
 | `base/` | `.base` ファイル（Basesの保存済みビュー）。`Home.md`から埋め込んで使う |
 
