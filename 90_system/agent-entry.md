@@ -49,12 +49,16 @@ Vault全体を走査しない。長いLegacy資料・過去のAI会話を最初�
 | 障害対応 | `Environment` / `Hypotheses` / `Evidence` / `Safety and side effects` |
 | Checklist適用 | `Checklist results`（項目ごとに pass / fail / N/A / unknown + Evidence） |
 | Lookback | `Timeline` / `Missed signals` / `Later corrections` |
+| 鮮度確認 | `Staleness check` / `Result` / `Diff summary` / `Required updates`（`90_system/staleness-check.md`の出力フォーマット） |
 
 ## Constraints
 
 - 事実と推測を分ける。未検証の説明を確定事項として書かない
 - 後から得た情報を「当時から分かっていた事実」として扱わない
 - 環境・ツールのバージョンに依存する内容には`verified_at`と対象バージョンを記録する
+- `staleness_policy: diff-required`の資料を前提に作業する前に、
+  `git diff <verified_commit>..HEAD -- <source_refs>`で鮮度を確認する
+  （手順・判断ルールは`90_system/staleness-check.md`）
 - 破壊的操作（削除・再作成・force系）の前に非破壊の確認を行う
 - secret・credential・認証済みURLをノートへ保存しない
 - GitHub・Git・Docker等の現在状態をVaultへ複製しない（コマンドで確認させる）

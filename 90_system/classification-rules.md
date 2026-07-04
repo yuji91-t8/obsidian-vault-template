@@ -74,8 +74,18 @@ pattern = 「どんな状況で何を選ぶとよいか」に答える（再利�
 - [ ] Checklist項目には`How to verify`と必要なEvidenceがある
 - [ ] 別案件で少なくとも一度試用している（Checklist・Runbookの場合）
 - [ ] AIが作成したものは人間が原資料と照合済み
+- [ ] 実コード・リポジトリ構造に依存する内容には`verified_commit`と`staleness_policy`を
+      記録している（確認手順は`90_system/staleness-check.md`）
 
 満たさないものはWorkspace内のCandidate、または`00_inbox`のdraftのままにする。
+
+### 昇格資料の鮮度記録
+
+実コード・リポジトリ構造・開発環境に依存する昇格資料は、昇格時に
+`source_refs`（根拠ファイル）・`verified_at`・`verified_commit`（確認時点のgit SHA）・
+`staleness_policy`を記録し、利用前に`git diff <verified_commit>..HEAD -- <source_refs>`で
+鮮度を確認できるようにする（判断ルールと手順の正本は`90_system/staleness-check.md`）。
+`40_source/code-reading`の観測記録は`observed_at` / `observed_commit`を使う。
 
 ### 訂正の扱い
 

@@ -57,9 +57,12 @@ source_kind: github-issue | github-pr | incident | code-reading | external
 source_id:            # Issue/PR番号など
 source_refs: []       # Vault外資料への参照。対象リポジトリのルート基準パスまたはURL
 
-# 鮮度（バージョン・構成に依存する内容は必須）
-verified_at:          # 最後に妥当性を確認した日
-observed_at_ref:      # 観測時点のcommit SHA等
+# 鮮度（実コード・リポジトリ構造・環境に依存する内容は必須。確認手順は staleness-check.md）
+verified_at:          # 最後に妥当性を確認した日（20_knowledge / 30_operation の昇格資料）
+verified_commit:      # 妥当性確認時点の git commit SHA。source_refs との diff の基準点
+observed_at:          # 対象を観測した日（40_source 系）
+observed_commit:      # 観測時点の git commit SHA（40_source/code-reading では必須）
+staleness_policy: diff-required | periodic-review | stable   # 鮮度確認方針（下記）
 
 # 関係
 parent_workspace:     # "[[親Workspaceのindex]]"
@@ -78,11 +81,23 @@ topics: []            # 例: sandbox, worktree
 ai_generated: true    # AIが作成したdraftに付ける
 ```
 
+## staleness_policy の語彙
+
+実コード・リポジトリ構造・開発環境に**依存する昇格資料にのみ**付ける
+（一般概念・外部記事要約・思考メモには付けない）。運用手順は staleness-check.md を正とする。
+
+| 値 | 意味 | 利用前の確認 |
+|---|---|---|
+| `diff-required` | 実コード・構造に直接依存する | `git diff <verified_commit>..HEAD -- <source_refs>` |
+| `periodic-review` | 間接依存。定期的な見直しでよい | `stale-canonical.base` の週次確認 |
+| `stable` | 変化しにくい情報 | 明らかな変化があったときのみ |
+
 ## 導入しないProperty
 
 | 却下 | 理由 |
 |---|---|
 | `status: active` | typeとstatusから導出できる |
+| `observed_at_ref` | `observed_commit`（git SHA専用）へ置き換え（2026-07-04）。git以外の観測基準（外部資料のリビジョン等）は本文か`source_refs`で表す |
 | `review_status` | `status`（draft / in-review / ...）と重複 |
 | `id` | 消費する仕組みが現れるまで導入しない（ファイル名の一意性で代替） |
 | `maturity`等の追加軸 | 必要性が明確になるまで導入しない |

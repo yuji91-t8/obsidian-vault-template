@@ -44,4 +44,10 @@ source_id:             # PR番号など
 source_refs: []        # 必須
 occurred_at:           # incidentのみ
 incident_state: open | resolved   # incidentのみ
+observed_at:           # 対象を観測した日
+observed_commit:       # 観測時点の git commit SHA（code-readingでは必須）
 ```
+
+`code-reading/` のノートは、観測時点を後から特定できるよう `observed_commit` を必ず記録する。
+ここから `20_knowledge` / `30_operation` へ昇格するときは、昇格先ノートに
+`verified_commit` / `staleness_policy` を付け直す（`90_system/staleness-check.md` 参照）。
